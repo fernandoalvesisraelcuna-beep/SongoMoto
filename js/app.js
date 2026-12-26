@@ -1,38 +1,38 @@
 
 import { auth } from "./firebase.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+import {
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
 const SongoMoto = {
-  appName: "SongoMoto",
-  version: "0.1.0",
-  location: "Vila de Songo",
-
   init() {
-    console.log(`${this.appName} v${this.version} iniciado.`);
-    this.updateStatus();
-    this.observeAuthentication();
+    this.updateStatus("A verificar ligação ao Firebase...");
+
+    onAuthStateChanged(
+      auth,
+      (user) => {
+        if (user) {
+          this.updateStatus("Firebase ligado. Sessão autenticada.");
+        } else {
+          this.updateStatus("Firebase ligado. Nenhum utilizador autenticado.");
+        }
+      },
+      (error) => {
+        console.error("Erro Firebase:", error);
+        this.updateStatus("Erro na ligação ao Firebase. Verifique a configuração.");
+      }
+    );
   },
 
-  updateStatus() {
-    const status = document.getElementById("app-status");
+  updateStatus(message) {
+    const element = document.getElementById("app-status");
 
-    if (status) {
-      status.textContent = "Plataforma em preparação.";
+    if (element) {
+      element.textContent = message;
     }
-  },
-
-  observeAuthentication() {
-    onAuthStateChanged(auth, (user) => {
-      console.log(
-        user
-          ? "Utilizador autenticado."
-          : "Nenhum utilizador autenticado."
-      );
-    });
   }
 };
 
 document.addEventListener("DOMContentLoaded", () => {
   SongoMoto.init();
 });
-
