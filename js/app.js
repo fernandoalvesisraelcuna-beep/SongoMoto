@@ -4,843 +4,484 @@ import { auth } from "./firebase.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-  updateProfile,
-  sendPasswordResetEmail,
-  GoogleAuthProvider,
   signInWithRedirect,
-  getRedirectResult
+  getRedirectResult,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  signOut,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
+/* =========================================
+   TRADUÇÕES
+========================================= */
 
-const SongoMoto = {
+const translations = {
+  pt: {
+    pageTitle: "SongoMoto | Mobilidade em Songo",
+    metaDescription: "SongoMoto — Mobilidade simples, segura e acessível em Songo.",
 
-  mode: "login",
-  language: "pt",
-  currentUser: null,
+    languageLabel: "Idioma",
+    languageAria: "Seleccionar idioma",
 
-  translations: {
+    environmentLabel: "MOBILIDADE LOCAL",
+    welcomeTitle: "A tua viagem começa aqui.",
+    welcomeDescription: "Liga-te a taxistas de confiança e desloca-te por Songo com simplicidade.",
+    benefit1: "Viagens em Songo",
+    benefit2: "Negociação de tarifas",
+    benefit3: "Avaliação de viagens",
+    brandDescription: "A mobilidade que aproxima Songo.",
 
-    pt: {
-      language: "Idioma",
-      brandDescription: "Mobilidade simples, segura e local.",
-      environment: "AMBIENTE DE TESTES",
+    sectionLabel: "BEM-VINDO À SONGO MOTO",
+    formTitle: "Acede à tua conta",
+    authDescription: "Entra ou cria uma conta para começar.",
 
-      welcome: "Bem-vindo ao",
-      welcomeDescription: "Entre na sua conta ou crie uma nova.",
+    loginTab: "Entrar",
+    registerTab: "Criar conta",
 
-      eyebrow: "MOBILIDADE EM SONGO",
-      benefit1: "Mobilidade local",
-      benefit1Desc: "Ligamos pessoas e destinos.",
-      benefit2: "Simples e conveniente",
-      benefit2Desc: "Uma experiência pensada para Songo.",
-      benefit3: "Uma nova forma de viajar",
-      benefit3Desc: "A mobilidade está a evoluir.",
-      locationShort: "SONGO · CAHORA BASSA · TETE",
+    nameLabel: "Nome completo",
+    namePlaceholder: "O teu nome",
+    emailLabel: "E-mail",
+    emailPlaceholder: "exemplo@email.com",
+    passwordLabel: "Palavra-passe",
+    passwordPlaceholder: "Mínimo de 6 caracteres",
 
-      login: "Entrar",
-      register: "Criar conta",
-      loginTitle: "Bem-vindo de volta",
-      registerTitle: "Criar nova conta",
-      authDescription: "Aceda à sua conta para continuar.",
+    resetPassword: "Esqueci-me da palavra-passe",
+    loginButton: "Entrar",
+    registerButton: "Criar conta",
+    googleButton: "Continuar com Google",
+    orContinue: "OU CONTINUAR COM",
 
-      name: "Nome completo",
-      namePlaceholder: "Introduza o seu nome",
-      email: "Endereço de email",
-      emailPlaceholder: "exemplo@email.com",
-      password: "Palavra-passe",
-      passwordPlaceholder: "Mínimo de 8 caracteres",
+    accountTitle: "Sessão iniciada",
+    accountDescription: "A tua conta está activa.",
+    logoutButton: "Terminar sessão",
 
-      forgotPassword: "Esqueci-me da palavra-passe",
-      resetSending: "A enviar email...",
-      resetSuccess: "Email de recuperação enviado. Verifique a sua caixa de entrada.",
-      resetInvalidEmail: "Introduza um endereço de email válido.",
+    connectionChecking: "A verificar ligação...",
+    connectionOnline: "Ligação ao Firebase estabelecida.",
+    connectionOffline: "Não foi possível verificar a ligação.",
 
-      submitLogin: "Entrar",
-      submitRegister: "Criar conta",
-      processing: "A processar...",
+    footerLocation: "Vila de Songo · Cahora Bassa · Tete",
+    footerTagline: "Mobilidade simples. Ligações reais.",
+    copyright: "Todos os direitos reservados.",
 
-      googleButton: "Entrar com Google",
-      googleLoading: "A ligar ao Google...",
-      googleError: "Não foi possível entrar com Google.",
-      googleUnauthorized: "Este domínio não está autorizado no Firebase.",
-      googleAccountConflict: "Este email já está associado a outro método de autenticação.",
+    authChecking: "A verificar sessão...",
+    loginSuccess: "Sessão iniciada com sucesso.",
+    registerSuccess: "Conta criada com sucesso.",
+    logoutSuccess: "Sessão terminada.",
+    googleRedirect: "A redireccionar para o Google...",
+    resetSent: "Instruções de recuperação enviadas para o teu e-mail.",
 
-      divider: "OU",
-      statusTitle: "SongoMoto",
+    enterName: "Introduz o teu nome completo.",
+    enterEmail: "Introduz um endereço de e-mail válido.",
+    enterPassword: "A palavra-passe deve ter pelo menos 6 caracteres.",
 
-      accountTitle: "Sessão iniciada",
-      accountDescription: "Conta autenticada:",
-      logout: "Terminar sessão",
-      logoutSuccess: "Sessão terminada.",
+    invalidCredential: "E-mail ou palavra-passe incorrectos.",
+    emailInUse: "Este e-mail já está registado.",
+    weakPassword: "A palavra-passe é demasiado fraca.",
+    invalidEmail: "O endereço de e-mail não é válido.",
+    networkError: "Erro de ligação. Verifica a tua Internet.",
+    genericError: "Ocorreu um erro. Tenta novamente.",
+    noUser: "Não existe uma sessão activa.",
+    googleError: "Não foi possível iniciar sessão com Google.",
 
-      registerSuccess: "Conta criada com sucesso. Bem-vindo ao SongoMoto!",
-      loginSuccess: "Autenticação realizada com sucesso.",
-      googleSuccess: "Entrada com Google realizada com sucesso.",
-
-      authChecking: "A verificar autenticação...",
-      authConnected: "Firebase ligado. Sessão autenticada.",
-      authDisconnected: "Firebase ligado. Nenhum utilizador autenticado.",
-
-      footerLocation: "Vila de Songo · Cahora Bassa · Tete",
-      footerTagline: "Movendo Songo, conectando pessoas.",
-
-      nameTooShort: "O nome deve ter pelo menos 3 caracteres.",
-      emailRequired: "Preencha o endereço de email.",
-      passwordRequired: "Introduza a palavra-passe.",
-      passwordTooShort: "A palavra-passe deve ter pelo menos 8 caracteres.",
-
-      emailAlreadyUsed: "Este email já está registado.",
-      invalidEmail: "O endereço de email não é válido.",
-      weakPassword: "A palavra-passe é demasiado fraca.",
-      invalidCredentials: "Email ou palavra-passe incorrectos.",
-      userDisabled: "Esta conta encontra-se desactivada.",
-      tooManyRequests: "Demasiadas tentativas. Tente novamente mais tarde.",
-      networkError: "Falha de ligação à Internet.",
-      operationDisabled: "Este método de autenticação não está activado no Firebase.",
-      userNotFound: "Não foi encontrada uma conta com este endereço de email.",
-
-      genericError: "Ocorreu um erro. Verifique os dados e tente novamente.",
-      logoutError: "Não foi possível terminar a sessão.",
-      resetError: "Não foi possível enviar o email de recuperação."
-    },
-
-    en: {
-      language: "Language",
-      brandDescription: "Simple, safe and local mobility.",
-      environment: "TEST ENVIRONMENT",
-
-      welcome: "Welcome to",
-      welcomeDescription: "Sign in or create a new account.",
-
-      eyebrow: "MOBILITY IN SONGO",
-      benefit1: "Local mobility",
-      benefit1Desc: "Connecting people and destinations.",
-      benefit2: "Simple and convenient",
-      benefit2Desc: "An experience designed for Songo.",
-      benefit3: "A new way to travel",
-      benefit3Desc: "Mobility is evolving.",
-      locationShort: "SONGO · CAHORA BASSA · TETE",
-
-      login: "Sign in",
-      register: "Create account",
-      loginTitle: "Welcome back",
-      registerTitle: "Create a new account",
-      authDescription: "Access your account to continue.",
-
-      name: "Full name",
-      namePlaceholder: "Enter your name",
-      email: "Email address",
-      emailPlaceholder: "example@email.com",
-      password: "Password",
-      passwordPlaceholder: "At least 8 characters",
-
-      forgotPassword: "Forgot my password",
-      resetSending: "Sending email...",
-      resetSuccess: "Password recovery email sent. Check your inbox.",
-      resetInvalidEmail: "Enter a valid email address.",
-
-      submitLogin: "Sign in",
-      submitRegister: "Create account",
-      processing: "Processing...",
-
-      googleButton: "Continue with Google",
-      googleLoading: "Connecting to Google...",
-      googleError: "Could not sign in with Google.",
-      googleUnauthorized: "This domain is not authorised in Firebase.",
-      googleAccountConflict: "This email is already associated with another sign-in method.",
-
-      divider: "OR",
-      statusTitle: "SongoMoto",
-
-      accountTitle: "Signed in",
-      accountDescription: "Authenticated account:",
-      logout: "Sign out",
-      logoutSuccess: "You have signed out.",
-
-      registerSuccess: "Account created successfully. Welcome to SongoMoto!",
-      loginSuccess: "Authentication successful.",
-      googleSuccess: "Google sign-in successful.",
-
-      authChecking: "Checking authentication...",
-      authConnected: "Firebase connected. User authenticated.",
-      authDisconnected: "Firebase connected. No user authenticated.",
-
-      footerLocation: "Vila de Songo · Cahora Bassa · Tete",
-      footerTagline: "Moving Songo, connecting people.",
-
-      nameTooShort: "Your name must contain at least 3 characters.",
-      emailRequired: "Enter your email address.",
-      passwordRequired: "Enter your password.",
-      passwordTooShort: "Your password must contain at least 8 characters.",
-
-      emailAlreadyUsed: "This email is already registered.",
-      invalidEmail: "The email address is invalid.",
-      weakPassword: "The password is too weak.",
-      invalidCredentials: "Incorrect email or password.",
-      userDisabled: "This account has been disabled.",
-      tooManyRequests: "Too many attempts. Please try again later.",
-      networkError: "Internet connection failed.",
-      operationDisabled: "This authentication method is not enabled in Firebase.",
-      userNotFound: "No account was found with this email address.",
-
-      genericError: "An error occurred. Check your details and try again.",
-      logoutError: "Could not sign out.",
-      resetError: "Could not send the password recovery email."
-    }
-
+    confirmReset: "Introduz primeiro o teu e-mail para recuperar a palavra-passe.",
+    confirmLogout: "Queres terminar a sessão?"
   },
 
-
-  init() {
-
-    this.elements();
-    this.loadLanguage();
-    this.events();
-    this.handleGoogleRedirectResult();
-    this.observeAuthentication();
-
-  },
-
-
-  elements() {
-
-    this.loginTab = document.getElementById("login-tab");
-    this.registerTab = document.getElementById("register-tab");
-
-    this.languageSelect = document.getElementById("language-select");
-
-    this.form = document.getElementById("auth-form");
-    this.nameField = document.getElementById("name-field");
-
-    this.nameInput = document.getElementById("name");
-    this.emailInput = document.getElementById("email");
-    this.passwordInput = document.getElementById("password");
-
-    this.formTitle = document.getElementById("form-title");
-    this.authDescription = document.getElementById("auth-description");
-
-    this.submitButton = document.getElementById("submit-button");
-    this.resetButton = document.getElementById("reset-password-button");
-
-    this.googleButton = document.getElementById("google-button");
-    this.googleButtonText = document.getElementById("google-button-text");
-
-    this.authDivider = document.querySelector(".auth-divider");
-
-    this.message = document.getElementById("auth-message");
-
-    this.accountPanel = document.getElementById("account-panel");
-    this.accountTitle = document.getElementById("account-title");
-    this.accountDescription = document.getElementById("account-description");
-
-    this.userEmail = document.getElementById("user-email");
-    this.logoutButton = document.getElementById("logout-button");
-
-    this.status = document.getElementById("app-status");
-    this.statusTitle = document.getElementById("status-title");
-
-  },
-
-
-  events() {
-
-    this.loginTab.addEventListener("click", () => {
-      this.setMode("login");
-    });
-
-    this.registerTab.addEventListener("click", () => {
-      this.setMode("register");
-    });
-
-    this.form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      this.handleAuthentication();
-    });
-
-    this.resetButton.addEventListener("click", () => {
-      this.resetPassword();
-    });
-
-    this.googleButton.addEventListener("click", () => {
-      this.loginWithGoogle();
-    });
-
-    this.logoutButton.addEventListener("click", () => {
-      this.logout();
-    });
-
-    this.languageSelect.addEventListener("change", (event) => {
-      this.setLanguage(event.target.value);
-    });
-
-  },
-
-
-  loadLanguage() {
-
-    let savedLanguage = "pt";
-
-    try {
-
-      savedLanguage =
-        localStorage.getItem("songomoto-language") || "pt";
-
-    } catch (error) {
-
-      console.warn("Não foi possível carregar o idioma guardado.");
-
-    }
-
-    this.setLanguage(
-      savedLanguage === "en" ? "en" : "pt",
-      false
-    );
-
-  },
-
-
-  setLanguage(language, save = true) {
-
-    this.language = language === "en" ? "en" : "pt";
-
-    if (save) {
-
-      try {
-
-        localStorage.setItem(
-          "songomoto-language",
-          this.language
-        );
-
-      } catch (error) {
-
-        console.warn("Não foi possível guardar o idioma.");
-
-      }
-
-    }
-
-    document.documentElement.lang = this.language;
-
-    this.languageSelect.value = this.language;
-
-    const t = this.translations[this.language];
-
-    const elements = {
-
-      "language-label": t.language,
-      "brand-description": t.brandDescription,
-      "environment-label": t.environment,
-      "welcome-description": t.welcomeDescription,
-      "auth-description": t.authDescription,
-      "google-button-text": t.googleButton,
-      "account-title": t.accountTitle,
-      "account-description": t.accountDescription,
-      "logout-button": t.logout,
-      "footer-location": t.footerLocation,
-      "status-title": t.statusTitle
-
-    };
-
-    Object.entries(elements).forEach(([id, value]) => {
-
-      const element = document.getElementById(id);
-
-      if (element) {
-
-        element.textContent = value;
-
-      }
-
-    });
-
-
-    const welcomeTitle = document.getElementById("welcome-title");
-
-    if (welcomeTitle) {
-
-      welcomeTitle.innerHTML =
-        `${t.welcome} <span>SongoMoto.</span>`;
-
-    }
-
-
-    document.querySelectorAll("[data-i18n]").forEach((element) => {
-
-      const key = element.dataset.i18n;
-
-      if (Object.prototype.hasOwnProperty.call(t, key)) {
-
-        element.textContent = t[key];
-
-      }
-
-    });
-
-
-    this.nameInput.placeholder = t.namePlaceholder;
-    this.emailInput.placeholder = t.emailPlaceholder;
-    this.passwordInput.placeholder = t.passwordPlaceholder;
-
-
-    const staticTexts = [
-
-      [".eyebrow", t.eyebrow],
-      [".benefit:nth-child(1) strong", t.benefit1],
-      [".benefit:nth-child(1) span", t.benefit1Desc],
-      [".benefit:nth-child(2) strong", t.benefit2],
-      [".benefit:nth-child(2) span", t.benefit2Desc],
-      [".benefit:nth-child(3) strong", t.benefit3],
-      [".benefit:nth-child(3) span", t.benefit3Desc],
-      [".presentation-bottom span:last-child", t.locationShort],
-      [".auth-divider small", t.divider],
-      [".footer-tagline", t.footerTagline]
-
-    ];
-
-    staticTexts.forEach(([selector, value]) => {
-
-      const element = document.querySelector(selector);
-
-      if (element) {
-
-        element.textContent = value;
-
-      }
-
-    });
-
-
-    this.updateModeLabels();
-
-    this.status.textContent = this.currentUser
-      ? t.authConnected
-      : t.authDisconnected;
-
-    this.clearMessage();
-
-  },
-
-
-  updateModeLabels() {
-
-    const t = this.translations[this.language];
-
-    const registering = this.mode === "register";
-
-    this.loginTab.textContent = t.login;
-    this.registerTab.textContent = t.register;
-
-    this.formTitle.textContent = registering
-      ? t.registerTitle
-      : t.loginTitle;
-
-    this.submitButton.textContent = registering
-      ? t.submitRegister
-      : t.submitLogin;
-
-    this.resetButton.classList.toggle("hidden", registering);
-
-    this.passwordInput.autocomplete = registering
-      ? "new-password"
-      : "current-password";
-
-  },
-
-
-  setMode(mode) {
-
-    this.mode = mode;
-
-    const registering = mode === "register";
-
-    this.loginTab.classList.toggle("active", !registering);
-    this.registerTab.classList.toggle("active", registering);
-
-    this.nameField.classList.toggle("hidden", !registering);
-
-    this.nameInput.required = registering;
-
-    this.updateModeLabels();
-    this.clearMessage();
-
-  },
-
-
-  async handleAuthentication() {
-
-    const t = this.translations[this.language];
-
-    const email = this.emailInput.value.trim();
-    const password = this.passwordInput.value;
-    const name = this.nameInput.value.trim();
-
-    if (!email) {
-
-      this.showMessage(t.emailRequired, "error");
-      return;
-
-    }
-
-    if (!password) {
-
-      this.showMessage(t.passwordRequired, "error");
-      return;
-
-    }
-
-    if (this.mode === "register") {
-
-      if (name.length < 3) {
-
-        this.showMessage(t.nameTooShort, "error");
-        return;
-
-      }
-
-      if (password.length < 8) {
-
-        this.showMessage(t.passwordTooShort, "error");
-        return;
-
-      }
-
-    }
-
-    this.setLoading(true);
-
-    try {
-
-      if (this.mode === "register") {
-
-        await this.register(name, email, password);
-
-      } else {
-
-        await this.login(email, password);
-
-      }
-
-    } catch (error) {
-
-      console.error("Erro de autenticação:", error);
-
-      this.showMessage(
-        this.translateError(error.code),
-        "error"
-      );
-
-    } finally {
-
-      this.setLoading(false);
-
-    }
-
-  },
-
-
-  async register(name, email, password) {
-
-    const result = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    await updateProfile(result.user, {
-      displayName: name
-    });
-
-    this.showMessage(
-      this.translations[this.language].registerSuccess,
-      "success"
-    );
-
-  },
-
-
-  async login(email, password) {
-
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    this.showMessage(
-      this.translations[this.language].loginSuccess,
-      "success"
-    );
-
-  },
-
-
-  async loginWithGoogle() {
-
-    const t = this.translations[this.language];
-
-    const provider = new GoogleAuthProvider();
-
-    provider.setCustomParameters({
-      prompt: "select_account"
-    });
-
-    this.googleButton.disabled = true;
-
-    this.googleButtonText.textContent = t.googleLoading;
-
-    this.clearMessage();
-
-    try {
-
-      await signInWithRedirect(auth, provider);
-
-    } catch (error) {
-
-      console.error("Erro no acesso Google:", error);
-
-      this.showMessage(
-        this.translateError(error.code),
-        "error"
-      );
-
-      this.googleButton.disabled = false;
-
-      this.googleButtonText.textContent =
-        this.translations[this.language].googleButton;
-
-    }
-
-  },
-
-
-  async handleGoogleRedirectResult() {
-
-    try {
-
-      const result = await getRedirectResult(auth);
-
-      if (result && result.user) {
-
-        this.showMessage(
-          this.translations[this.language].googleSuccess,
-          "success"
-        );
-
-      }
-
-    } catch (error) {
-
-      console.error(
-        "Erro ao regressar da autenticação Google:",
-        error
-      );
-
-      this.showMessage(
-        this.translateError(error.code),
-        "error"
-      );
-
-    }
-
-  },
-
-
-  async resetPassword() {
-
-    const t = this.translations[this.language];
-
-    const email = this.emailInput.value.trim();
-
-    if (!email || !this.emailInput.checkValidity()) {
-
-      this.showMessage(
-        t.resetInvalidEmail,
-        "error"
-      );
-
-      this.emailInput.focus();
-
-      return;
-
-    }
-
-    this.resetButton.disabled = true;
-    this.resetButton.textContent = t.resetSending;
-
-    try {
-
-      await sendPasswordResetEmail(auth, email);
-
-      this.showMessage(
-        t.resetSuccess,
-        "success"
-      );
-
-    } catch (error) {
-
-      console.error("Erro na recuperação:", error);
-
-      this.showMessage(
-        this.translateError(error.code),
-        "error"
-      );
-
-    } finally {
-
-      this.resetButton.disabled = false;
-
-      this.resetButton.textContent =
-        this.translations[this.language].forgotPassword;
-
-    }
-
-  },
-
-
-  async logout() {
-
-    const t = this.translations[this.language];
-
-    try {
-
-      await signOut(auth);
-
-      this.showMessage(
-        t.logoutSuccess,
-        "success"
-      );
-
-    } catch (error) {
-
-      console.error(error);
-
-      this.showMessage(
-        t.logoutError,
-        "error"
-      );
-
-    }
-
-  },
-
-
-  observeAuthentication() {
-
-    this.status.textContent =
-      this.translations[this.language].authChecking;
-
-    onAuthStateChanged(auth, (user) => {
-
-      this.currentUser = user;
-
-      if (user) {
-
-        this.form.classList.add("hidden");
-        this.loginTab.classList.add("hidden");
-        this.registerTab.classList.add("hidden");
-
-        this.googleButton.classList.add("hidden");
-        this.authDivider.classList.add("hidden");
-
-        this.accountPanel.classList.remove("hidden");
-
-        this.userEmail.textContent =
-          user.displayName || user.email || "";
-
-        this.status.textContent =
-          this.translations[this.language].authConnected;
-
-      } else {
-
-        this.form.classList.remove("hidden");
-        this.loginTab.classList.remove("hidden");
-        this.registerTab.classList.remove("hidden");
-
-        this.googleButton.classList.remove("hidden");
-        this.authDivider.classList.remove("hidden");
-
-        this.accountPanel.classList.add("hidden");
-
-        this.status.textContent =
-          this.translations[this.language].authDisconnected;
-
-      }
-
-    });
-
-  },
-
-
-  setLoading(loading) {
-
-    const t = this.translations[this.language];
-
-    this.submitButton.disabled = loading;
-
-    this.loginTab.disabled = loading;
-    this.registerTab.disabled = loading;
-
-    this.submitButton.textContent = loading
-      ? t.processing
-      : this.mode === "register"
-        ? t.submitRegister
-        : t.submitLogin;
-
-  },
-
-
-  showMessage(message, type) {
-
-    this.message.textContent = message;
-
-    this.message.className =
-      `auth-message ${type}`;
-
-  },
-
-
-  clearMessage() {
-
-    this.message.textContent = "";
-
-    this.message.className = "auth-message";
-
-  },
-
-
-  translateError(code) {
-
-    const t = this.translations[this.language];
-
-    const errors = {
-
-      "auth/email-already-in-use": "emailAlreadyUsed",
-      "auth/invalid-email": "invalidEmail",
-      "auth/weak-password": "weakPassword",
-      "auth/invalid-credential": "invalidCredentials",
-      "auth/user-disabled": "userDisabled",
-      "auth/too-many-requests": "tooManyRequests",
-      "auth/network-request-failed": "networkError",
-      "auth/operation-not-allowed": "operationDisabled",
-      "auth/user-not-found": "userNotFound",
-
-      "auth/unauthorized-domain": "googleUnauthorized",
-      "auth/account-exists-with-different-credential": "googleAccountConflict"
-
-    };
-
-    return t[errors[code]] || t.genericError;
-
+  en: {
+    pageTitle: "SongoMoto | Mobility in Songo",
+    metaDescription: "SongoMoto — Simple, safe and accessible mobility in Songo.",
+
+    languageLabel: "Language",
+    languageAria: "Select language",
+
+    environmentLabel: "LOCAL MOBILITY",
+    welcomeTitle: "Your journey starts here.",
+    welcomeDescription: "Connect with trusted motorcycle taxi drivers and move around Songo with ease.",
+    benefit1: "Rides in Songo",
+    benefit2: "Fare negotiation",
+    benefit3: "Ride ratings",
+    brandDescription: "Mobility that brings Songo closer.",
+
+    sectionLabel: "WELCOME TO SONGO MOTO",
+    formTitle: "Access your account",
+    authDescription: "Sign in or create an account to get started.",
+
+    loginTab: "Sign in",
+    registerTab: "Create account",
+
+    nameLabel: "Full name",
+    namePlaceholder: "Your name",
+    emailLabel: "Email",
+    emailPlaceholder: "example@email.com",
+    passwordLabel: "Password",
+    passwordPlaceholder: "At least 6 characters",
+
+    resetPassword: "Forgot my password",
+    loginButton: "Sign in",
+    registerButton: "Create account",
+    googleButton: "Continue with Google",
+    orContinue: "OR CONTINUE WITH",
+
+    accountTitle: "Signed in",
+    accountDescription: "Your account is active.",
+    logoutButton: "Sign out",
+
+    connectionChecking: "Checking connection...",
+    connectionOnline: "Firebase connection established.",
+    connectionOffline: "Could not verify the connection.",
+
+    footerLocation: "Songo Village · Cahora Bassa · Tete",
+    footerTagline: "Simple mobility. Real connections.",
+    copyright: "All rights reserved.",
+
+    authChecking: "Checking session...",
+    loginSuccess: "Successfully signed in.",
+    registerSuccess: "Account created successfully.",
+    logoutSuccess: "Successfully signed out.",
+    googleRedirect: "Redirecting to Google...",
+    resetSent: "Password recovery instructions sent to your email.",
+
+    enterName: "Enter your full name.",
+    enterEmail: "Enter a valid email address.",
+    enterPassword: "Password must contain at least 6 characters.",
+
+    invalidCredential: "Incorrect email or password.",
+    emailInUse: "This email is already registered.",
+    weakPassword: "The password is too weak.",
+    invalidEmail: "The email address is invalid.",
+    networkError: "Connection error. Check your Internet.",
+    genericError: "An error occurred. Please try again.",
+    noUser: "There is no active session.",
+    googleError: "Could not sign in with Google.",
+
+    confirmReset: "Enter your email first to recover your password.",
+    confirmLogout: "Do you want to sign out?"
   }
-
 };
 
+/* =========================================
+   ELEMENTOS
+========================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+const $ = (id) => document.getElementById(id);
 
-  SongoMoto.init();
+const languageSelect = $("language-select");
+const authForm = $("auth-form");
 
+let currentLanguage = localStorage.getItem("songomoto-language") || "pt";
+let currentMode = "login";
+
+const t = (key) =>
+  translations[currentLanguage]?.[key] ??
+  translations.pt[key] ??
+  key;
+
+/* =========================================
+   TRADUÇÃO GLOBAL
+========================================= */
+
+function setLanguage(language) {
+  currentLanguage = translations[language] ? language : "pt";
+
+  localStorage.setItem("songomoto-language", currentLanguage);
+
+  document.documentElement.lang = currentLanguage;
+  document.title = t("pageTitle");
+
+  const metaDescription = document.querySelector(
+    'meta[name="description"]'
+  );
+
+  if (metaDescription) {
+    metaDescription.content = t("metaDescription");
+  }
+
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const key = element.dataset.i18n;
+
+    if (translations[currentLanguage][key] !== undefined) {
+      element.textContent = t(key);
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    const key = element.dataset.i18nPlaceholder;
+
+    if (translations[currentLanguage][key] !== undefined) {
+      element.placeholder = t(key);
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+    const key = element.dataset.i18nAria;
+
+    if (translations[currentLanguage][key] !== undefined) {
+      element.setAttribute("aria-label", t(key));
+    }
+  });
+
+  if (languageSelect) {
+    languageSelect.value = currentLanguage;
+  }
+
+  updateAuthMode();
+  updateConnectionStatus();
+}
+
+languageSelect?.addEventListener("change", (event) => {
+  setLanguage(event.target.value);
 });
+
+/* =========================================
+   MENSAGENS
+========================================= */
+
+function showMessage(message, type = "") {
+  const element = $("auth-message");
+
+  if (!element) return;
+
+  element.textContent = message;
+  element.className = `message ${type}`;
+}
+
+function getFirebaseError(error) {
+  const code = error?.code || "";
+
+  const errors = {
+    "auth/invalid-credential": "invalidCredential",
+    "auth/wrong-password": "invalidCredential",
+    "auth/user-not-found": "invalidCredential",
+    "auth/email-already-in-use": "emailInUse",
+    "auth/weak-password": "weakPassword",
+    "auth/invalid-email": "invalidEmail",
+    "auth/network-request-failed": "networkError",
+    "auth/popup-closed-by-user": "googleError",
+    "auth/operation-not-allowed": "googleError"
+  };
+
+  return t(errors[code] || "genericError");
+}
+
+/* =========================================
+   MODO ENTRAR / REGISTAR
+========================================= */
+
+function updateAuthMode() {
+  const registerMode = currentMode === "register";
+
+  $("name-group")?.classList.toggle("hidden", !registerMode);
+
+  $("form-title").textContent = registerMode
+    ? t("registerTab")
+    : t("formTitle");
+
+  $("auth-description").textContent = registerMode
+    ? t("registerButton")
+    : t("authDescription");
+
+  $("submit-button").querySelector("span").textContent = registerMode
+    ? t("registerButton")
+    : t("loginButton");
+
+  $("login-tab").classList.toggle("active", !registerMode);
+  $("register-tab").classList.toggle("active", registerMode);
+
+  $("password").autocomplete = registerMode
+    ? "new-password"
+    : "current-password";
+
+  showMessage("");
+}
+
+$("login-tab").addEventListener("click", () => {
+  currentMode = "login";
+  updateAuthMode();
+});
+
+$("register-tab").addEventListener("click", () => {
+  currentMode = "register";
+  updateAuthMode();
+});
+
+/* =========================================
+   AUTENTICAÇÃO E-MAIL
+========================================= */
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const name = $("name").value.trim();
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (currentMode === "register" && !name) {
+    showMessage(t("enterName"), "error");
+    return;
+  }
+
+  if (!email) {
+    showMessage(t("enterEmail"), "error");
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage(t("enterPassword"), "error");
+    return;
+  }
+
+  const submitButton = $("submit-button");
+  submitButton.disabled = true;
+
+  try {
+    if (currentMode === "register") {
+      await createUserWithEmailAndPassword(auth, email, password);
+      showMessage(t("registerSuccess"), "success");
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+      showMessage(t("loginSuccess"), "success");
+    }
+  } catch (error) {
+    console.error("Authentication error:", error);
+    showMessage(getFirebaseError(error), "error");
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
+/* =========================================
+   GOOGLE
+========================================= */
+
+const googleProvider = new GoogleAuthProvider();
+
+$("google-button").addEventListener("click", async () => {
+  try {
+    showMessage(t("googleRedirect"), "info");
+
+    await signInWithRedirect(auth, googleProvider);
+  } catch (error) {
+    console.error("Google authentication error:", error);
+    showMessage(getFirebaseError(error), "error");
+  }
+});
+
+/* =========================================
+   RESULTADO DO REDIRECT GOOGLE
+========================================= */
+
+async function handleGoogleRedirectResult() {
+  try {
+    const result = await getRedirectResult(auth);
+
+    if (result?.user) {
+      showMessage(t("loginSuccess"), "success");
+    }
+  } catch (error) {
+    console.error("Google redirect error:", error);
+    showMessage(getFirebaseError(error), "error");
+  }
+}
+
+/* =========================================
+   RECUPERAR PALAVRA-PASSE
+========================================= */
+
+$("reset-password").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+
+  if (!email) {
+    showMessage(t("confirmReset"), "error");
+    $("email").focus();
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage(t("resetSent"), "success");
+  } catch (error) {
+    console.error("Password reset error:", error);
+    showMessage(getFirebaseError(error), "error");
+  }
+});
+
+/* =========================================
+   TERMINAR SESSÃO
+========================================= */
+
+$("logout-button").addEventListener("click", async () => {
+  if (!confirm(t("confirmLogout"))) return;
+
+  try {
+    await signOut(auth);
+    showMessage(t("logoutSuccess"), "success");
+  } catch (error) {
+    console.error("Logout error:", error);
+    showMessage(getFirebaseError(error), "error");
+  }
+});
+
+/* =========================================
+   ESTADO DA CONTA
+========================================= */
+
+onAuthStateChanged(auth, (user) => {
+  const accountPanel = $("account-panel");
+  const authElements = [
+    $("auth-form"),
+    $("login-tab"),
+    $("register-tab"),
+    $("google-button"),
+    $("reset-password"),
+    $("form-title"),
+    $("auth-description")
+  ];
+
+  if (user) {
+    accountPanel.classList.remove("hidden");
+
+    authElements.forEach((element) => {
+      if (element) element.classList.add("hidden");
+    });
+
+    $("user-email").textContent = user.email || "";
+  } else {
+    accountPanel.classList.add("hidden");
+
+    authElements.forEach((element) => {
+      if (element) element.classList.remove("hidden");
+    });
+
+    updateAuthMode();
+  }
+});
+
+/* =========================================
+   ESTADO DA LIGAÇÃO
+========================================= */
+
+function updateConnectionStatus() {
+  const element = $("connection-status");
+
+  if (!element) return;
+
+  element.textContent = navigator.onLine
+    ? t("connectionOnline")
+    : t("connectionOffline");
+}
+
+window.addEventListener("online", updateConnectionStatus);
+window.addEventListener("offline", updateConnectionStatus);
+
+/* =========================================
+   INICIALIZAÇÃO
+========================================= */
+
+$("current-year").textContent = new Date().getFullYear();
+
+setLanguage(currentLanguage);
+
+updateConnectionStatus();
+
+handleGoogleRedirectResult();
