@@ -5,40 +5,103 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#123b65">
-  <meta name="description" content="SongoMoto - Plataforma digital de transporte por mototáxi em Songo.">
-
+  <meta name="description" content="SongoMoto - Mobilidade em Songo.">
   <title>SongoMoto | Mobilidade em Songo</title>
-
   <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-  <header>
-    <h1>SongoMoto</h1>
-    <p>A sua mobilidade, mais simples.</p>
+  <header class="header">
+    <div class="brand">
+      <span class="brand-icon">S</span>
+      <div>
+        <h1>SongoMoto</h1>
+        <p>Mobilidade em Songo</p>
+      </div>
+    </div>
+    <span class="environment">AMBIENTE DE TESTES</span>
   </header>
 
-  <main>
-    <section>
-      <h2>Bem-vindo ao SongoMoto</h2>
+  <main class="container">
 
-      <p>
-        Uma plataforma digital de ligação entre passageiros
-        e mototaxistas em Songo.
-      </p>
-
-      <p>Estamos a preparar o lançamento.</p>
-
-      <p id="app-status">A carregar...</p>
+    <section class="welcome">
+      <h2>A sua mobilidade, mais simples.</h2>
+      <p>Uma nova forma de organizar a mobilidade em Songo.</p>
     </section>
+
+    <section class="auth-card">
+
+      <div class="tabs">
+        <button id="login-tab" class="tab active" type="button">
+          Entrar
+        </button>
+        <button id="register-tab" class="tab" type="button">
+          Criar conta
+        </button>
+      </div>
+
+      <form id="auth-form">
+
+        <h2 id="form-title">Bem-vindo de volta</h2>
+
+        <div id="name-field" class="field hidden">
+          <label for="name">Nome completo</label>
+          <input id="name" type="text" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="exemplo@email.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="password">Palavra-passe</label>
+          <input
+            id="password"
+            type="password"
+            minlength="8"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button id="submit-button" class="primary-button" type="submit">
+          Entrar
+        </button>
+
+        <p id="auth-message" role="status"></p>
+
+      </form>
+
+      <section id="account-panel" class="hidden">
+        <h2>Conta autenticada</h2>
+        <p id="user-email"></p>
+        <button id="logout-button" class="secondary-button" type="button">
+          Terminar sessão
+        </button>
+      </section>
+
+    </section>
+
+    <p id="app-status" class="status">
+      A iniciar aplicação...
+    </p>
+
   </main>
 
   <footer>
-    <p>&copy; 2026 SongoMoto. By Edson AA Candiero e Cia Tech Todos os direitos reservados.</p>
+    <p>© 2026 SongoMoto. Todos os direitos reservados.</p>
+    <p>Versão de desenvolvimento 0.2.0</p>
   </footer>
 
-  <script type="module" src="js/app.js?v=3"></script>
+  <script type="module" src="js/app.js?v=4"></script>
 
 </body>
 </html>
