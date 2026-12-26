@@ -6,14 +6,127 @@ import {
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
-  updateProfile
+  updateProfile,
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
 const SongoMoto = {
+
   mode: "login",
+  language: "pt",
+  currentUser: null,
+
+  translations: {
+
+    pt: {
+      language: "Idioma",
+      brandDescription: "Mobilidade simples, segura e local.",
+      environment: "AMBIENTE DE TESTES",
+      welcome: "Bem-vindo ao SongoMoto",
+      welcomeDescription: "Entre na sua conta ou crie uma nova.",
+      login: "Entrar",
+      register: "Criar conta",
+      loginTitle: "Bem-vindo de volta",
+      registerTitle: "Criar nova conta",
+      name: "Nome completo",
+      namePlaceholder: "Introduza o seu nome",
+      email: "Endereço de email",
+      emailPlaceholder: "exemplo@email.com",
+      password: "Palavra-passe",
+      passwordPlaceholder: "Mínimo de 8 caracteres",
+      forgotPassword: "Esqueci-me da palavra-passe",
+      resetSending: "A enviar email...",
+      resetSuccess: "Email de recuperação enviado. Verifique a sua caixa de entrada.",
+      resetInvalidEmail: "Introduza um endereço de email válido.",
+      submitLogin: "Entrar",
+      submitRegister: "Criar conta",
+      processing: "A processar...",
+      accountTitle: "Sessão iniciada",
+      accountDescription: "Conta autenticada:",
+      logout: "Terminar sessão",
+      logoutSuccess: "Sessão terminada.",
+      registerSuccess: "Conta criada com sucesso. Bem-vindo ao SongoMoto!",
+      loginSuccess: "Autenticação realizada com sucesso.",
+      authChecking: "A verificar autenticação...",
+      authConnected: "Firebase ligado. Sessão autenticada.",
+      authDisconnected: "Firebase ligado. Nenhum utilizador autenticado.",
+      footerLocation: "Vila de Songo · Cahora Bassa · Tete",
+      nameRequired: "Introduza o seu nome completo.",
+      nameTooShort: "O nome deve ter pelo menos 3 caracteres.",
+      emailRequired: "Preencha o endereço de email.",
+      passwordRequired: "Introduza a palavra-passe.",
+      passwordTooShort: "A palavra-passe deve ter pelo menos 8 caracteres.",
+      emailAlreadyUsed: "Este email já está registado.",
+      invalidEmail: "O endereço de email não é válido.",
+      weakPassword: "A palavra-passe é demasiado fraca.",
+      invalidCredentials: "Email ou palavra-passe incorrectos.",
+      userDisabled: "Esta conta encontra-se desactivada.",
+      tooManyRequests: "Demasiadas tentativas. Tente novamente mais tarde.",
+      networkError: "Falha de ligação à Internet.",
+      operationDisabled: "Este método de autenticação não está activado no Firebase.",
+      userNotFound: "Não foi encontrada uma conta com este endereço de email.",
+      genericError: "Ocorreu um erro. Verifique os dados e tente novamente.",
+      logoutError: "Não foi possível terminar a sessão.",
+      resetError: "Não foi possível enviar o email de recuperação."
+    },
+
+    en: {
+      language: "Language",
+      brandDescription: "Simple, safe and local mobility.",
+      environment: "TEST ENVIRONMENT",
+      welcome: "Welcome to SongoMoto",
+      welcomeDescription: "Sign in or create a new account.",
+      login: "Sign in",
+      register: "Create account",
+      loginTitle: "Welcome back",
+      registerTitle: "Create a new account",
+      name: "Full name",
+      namePlaceholder: "Enter your name",
+      email: "Email address",
+      emailPlaceholder: "example@email.com",
+      password: "Password",
+      passwordPlaceholder: "At least 8 characters",
+      forgotPassword: "Forgot my password",
+      resetSending: "Sending email...",
+      resetSuccess: "Password recovery email sent. Check your inbox.",
+      resetInvalidEmail: "Enter a valid email address.",
+      submitLogin: "Sign in",
+      submitRegister: "Create account",
+      processing: "Processing...",
+      accountTitle: "Signed in",
+      accountDescription: "Authenticated account:",
+      logout: "Sign out",
+      logoutSuccess: "You have signed out.",
+      registerSuccess: "Account created successfully. Welcome to SongoMoto!",
+      loginSuccess: "Authentication successful.",
+      authChecking: "Checking authentication...",
+      authConnected: "Firebase connected. User authenticated.",
+      authDisconnected: "Firebase connected. No user authenticated.",
+      footerLocation: "Vila de Songo · Cahora Bassa · Tete",
+      nameRequired: "Enter your full name.",
+      nameTooShort: "Your name must contain at least 3 characters.",
+      emailRequired: "Enter your email address.",
+      passwordRequired: "Enter your password.",
+      passwordTooShort: "Your password must contain at least 8 characters.",
+      emailAlreadyUsed: "This email is already registered.",
+      invalidEmail: "The email address is invalid.",
+      weakPassword: "The password is too weak.",
+      invalidCredentials: "Incorrect email or password.",
+      userDisabled: "This account has been disabled.",
+      tooManyRequests: "Too many attempts. Please try again later.",
+      networkError: "Internet connection failed.",
+      operationDisabled: "This authentication method is not enabled in Firebase.",
+      userNotFound: "No account was found with this email address.",
+      genericError: "An error occurred. Check your details and try again.",
+      logoutError: "Could not sign out.",
+      resetError: "Could not send the password recovery email."
+    }
+
+  },
 
   init() {
     this.elements();
+    this.loadLanguage();
     this.events();
     this.observeAuthentication();
   },
@@ -21,15 +134,23 @@ const SongoMoto = {
   elements() {
     this.loginTab = document.getElementById("login-tab");
     this.registerTab = document.getElementById("register-tab");
+    this.languageSelect = document.getElementById("language-select");
+
     this.form = document.getElementById("auth-form");
     this.nameField = document.getElementById("name-field");
     this.nameInput = document.getElementById("name");
     this.emailInput = document.getElementById("email");
     this.passwordInput = document.getElementById("password");
+
     this.formTitle = document.getElementById("form-title");
     this.submitButton = document.getElementById("submit-button");
+    this.resetButton = document.getElementById("reset-password-button");
+
     this.message = document.getElementById("auth-message");
     this.accountPanel = document.getElementById("account-panel");
+    this.accountTitle = document.getElementById("account-title");
+    this.accountDescription = document.getElementById("account-description");
+
     this.userEmail = document.getElementById("user-email");
     this.logoutButton = document.getElementById("logout-button");
     this.status = document.getElementById("app-status");
@@ -49,9 +170,111 @@ const SongoMoto = {
       this.handleAuthentication();
     });
 
+    this.resetButton.addEventListener("click", () => {
+      this.resetPassword();
+    });
+
     this.logoutButton.addEventListener("click", () => {
       this.logout();
     });
+
+    this.languageSelect.addEventListener("change", (event) => {
+      this.setLanguage(event.target.value);
+    });
+  },
+
+  loadLanguage() {
+    let savedLanguage = "pt";
+
+    try {
+      savedLanguage = localStorage.getItem("songomoto-language") || "pt";
+    } catch (error) {
+      console.warn("Não foi possível carregar o idioma guardado.");
+    }
+
+    this.setLanguage(
+      savedLanguage === "en" ? "en" : "pt",
+      false
+    );
+  },
+
+  setLanguage(language, save = true) {
+    this.language = language === "en" ? "en" : "pt";
+
+    if (save) {
+      try {
+        localStorage.setItem("songomoto-language", this.language);
+      } catch (error) {
+        console.warn("Não foi possível guardar a preferência de idioma.");
+      }
+    }
+
+    document.documentElement.lang = this.language;
+
+    this.languageSelect.value = this.language;
+
+    const t = this.translations[this.language];
+
+    const translations = {
+      "language-label": t.language,
+      "brand-description": t.brandDescription,
+      "environment-label": t.environment,
+      "welcome-title": t.welcome,
+      "welcome-description": t.welcomeDescription,
+      "footer-copyright": "© 2026 SongoMoto",
+      "footer-location": t.footerLocation
+    };
+
+    Object.entries(translations).forEach(([id, value]) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    });
+
+    document.querySelectorAll("[data-i18n]").forEach((element) => {
+      const key = element.dataset.i18n;
+      if (t[key]) element.textContent = t[key];
+    });
+
+    this.nameInput.placeholder = t.namePlaceholder;
+    this.emailInput.placeholder = t.emailPlaceholder;
+    this.passwordInput.placeholder = t.passwordPlaceholder;
+
+    this.accountTitle.textContent = t.accountTitle;
+    this.accountDescription.textContent = t.accountDescription;
+    this.logoutButton.textContent = t.logout;
+
+    this.updateModeLabels();
+
+    if (this.currentUser) {
+      this.status.textContent = t.authConnected;
+    } else {
+      this.status.textContent = t.authDisconnected;
+    }
+
+    this.clearMessage();
+  },
+
+  updateModeLabels() {
+    const t = this.translations[this.language];
+
+    const registering = this.mode === "register";
+
+    this.loginTab.textContent = t.login;
+    this.registerTab.textContent = t.register;
+
+    this.formTitle.textContent = registering
+      ? t.registerTitle
+      : t.loginTitle;
+
+    this.submitButton.textContent = registering
+      ? t.submitRegister
+      : t.submitLogin;
+
+    this.resetButton.classList.toggle("hidden", registering);
+
+    this.passwordInput.autocomplete = registering
+      ? "new-password"
+      : "current-password";
   },
 
   setMode(mode) {
@@ -65,42 +288,35 @@ const SongoMoto = {
     this.nameField.classList.toggle("hidden", !registering);
     this.nameInput.required = registering;
 
-    this.formTitle.textContent = registering
-      ? "Criar nova conta"
-      : "Bem-vindo de volta";
-
-    this.submitButton.textContent = registering
-      ? "Criar conta"
-      : "Entrar";
-
-    this.passwordInput.autocomplete = registering
-      ? "new-password"
-      : "current-password";
-
+    this.updateModeLabels();
     this.clearMessage();
   },
 
   async handleAuthentication() {
+    const t = this.translations[this.language];
+
     const email = this.emailInput.value.trim();
     const password = this.passwordInput.value;
     const name = this.nameInput.value.trim();
 
-    if (!email || !password) {
-      this.showMessage("Preencha todos os campos obrigatórios.", "error");
+    if (!email) {
+      this.showMessage(t.emailRequired, "error");
+      return;
+    }
+
+    if (!password) {
+      this.showMessage(t.passwordRequired, "error");
       return;
     }
 
     if (this.mode === "register") {
       if (name.length < 3) {
-        this.showMessage("Introduza o seu nome completo.", "error");
+        this.showMessage(t.nameTooShort, "error");
         return;
       }
 
       if (password.length < 8) {
-        this.showMessage(
-          "A palavra-passe deve ter pelo menos 8 caracteres.",
-          "error"
-        );
+        this.showMessage(t.passwordTooShort, "error");
         return;
       }
     }
@@ -133,7 +349,7 @@ const SongoMoto = {
     });
 
     this.showMessage(
-      "Conta criada com sucesso. Bem-vindo ao SongoMoto!",
+      this.translations[this.language].registerSuccess,
       "success"
     );
   },
@@ -142,25 +358,57 @@ const SongoMoto = {
     await signInWithEmailAndPassword(auth, email, password);
 
     this.showMessage(
-      "Autenticação realizada com sucesso.",
+      this.translations[this.language].loginSuccess,
       "success"
     );
   },
 
+  async resetPassword() {
+    const t = this.translations[this.language];
+    const email = this.emailInput.value.trim();
+
+    if (!email || !this.emailInput.checkValidity()) {
+      this.showMessage(t.resetInvalidEmail, "error");
+      this.emailInput.focus();
+      return;
+    }
+
+    this.resetButton.disabled = true;
+    this.resetButton.textContent = t.resetSending;
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+
+      this.showMessage(t.resetSuccess, "success");
+    } catch (error) {
+      console.error("Erro na recuperação:", error);
+      this.showMessage(this.translateError(error.code), "error");
+    } finally {
+      this.resetButton.disabled = false;
+      this.resetButton.textContent = t.forgotPassword;
+    }
+  },
+
   async logout() {
+    const t = this.translations[this.language];
+
     try {
       await signOut(auth);
-      this.showMessage("Sessão terminada.", "success");
+      this.showMessage(t.logoutSuccess, "success");
     } catch (error) {
       console.error(error);
-      this.showMessage("Não foi possível terminar a sessão.", "error");
+      this.showMessage(t.logoutError, "error");
     }
   },
 
   observeAuthentication() {
-    this.status.textContent = "A verificar autenticação...";
+    const t = this.translations[this.language];
+
+    this.status.textContent = t.authChecking;
 
     onAuthStateChanged(auth, (user) => {
+      this.currentUser = user;
+
       if (user) {
         this.form.classList.add("hidden");
         this.loginTab.classList.add("hidden");
@@ -169,9 +417,11 @@ const SongoMoto = {
         this.accountPanel.classList.remove("hidden");
 
         this.userEmail.textContent =
-          user.displayName || user.email;
+          user.displayName || user.email || "";
 
-        this.status.textContent = "Firebase ligado. Sessão autenticada.";
+        this.status.textContent =
+          this.translations[this.language].authConnected;
+
       } else {
         this.form.classList.remove("hidden");
         this.loginTab.classList.remove("hidden");
@@ -180,21 +430,23 @@ const SongoMoto = {
         this.accountPanel.classList.add("hidden");
 
         this.status.textContent =
-          "Firebase ligado. Nenhum utilizador autenticado.";
+          this.translations[this.language].authDisconnected;
       }
     });
   },
 
   setLoading(loading) {
+    const t = this.translations[this.language];
+
     this.submitButton.disabled = loading;
     this.loginTab.disabled = loading;
     this.registerTab.disabled = loading;
 
     this.submitButton.textContent = loading
-      ? "A processar..."
+      ? t.processing
       : this.mode === "register"
-        ? "Criar conta"
-        : "Entrar";
+        ? t.submitRegister
+        : t.submitLogin;
   },
 
   showMessage(message, type) {
@@ -208,35 +460,23 @@ const SongoMoto = {
   },
 
   translateError(code) {
+    const t = this.translations[this.language];
+
     const errors = {
-      "auth/email-already-in-use":
-        "Este email já está registado.",
-
-      "auth/invalid-email":
-        "O endereço de email não é válido.",
-
-      "auth/weak-password":
-        "A palavra-passe é demasiado fraca.",
-
-      "auth/invalid-credential":
-        "Email ou palavra-passe incorrectos.",
-
-      "auth/user-disabled":
-        "Esta conta encontra-se desactivada.",
-
-      "auth/too-many-requests":
-        "Demasiadas tentativas. Tente novamente mais tarde.",
-
-      "auth/network-request-failed":
-        "Falha de ligação à Internet.",
-
-      "auth/operation-not-allowed":
-        "O método de autenticação ainda não está activado no Firebase."
+      "auth/email-already-in-use": "emailAlreadyUsed",
+      "auth/invalid-email": "invalidEmail",
+      "auth/weak-password": "weakPassword",
+      "auth/invalid-credential": "invalidCredentials",
+      "auth/user-disabled": "userDisabled",
+      "auth/too-many-requests": "tooManyRequests",
+      "auth/network-request-failed": "networkError",
+      "auth/operation-not-allowed": "operationDisabled",
+      "auth/user-not-found": "userNotFound"
     };
 
-    return errors[code] ||
-      "Ocorreu um erro. Verifique os dados e tente novamente.";
+    return t[errors[code]] || t.genericError;
   }
+
 };
 
 document.addEventListener("DOMContentLoaded", () => {
