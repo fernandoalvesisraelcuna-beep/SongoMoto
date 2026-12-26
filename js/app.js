@@ -1,8 +1,6 @@
 
-/*
- * SongoMoto
- * Aplicação de transporte por mototáxi em Songo.
- */
+import { auth } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
 const SongoMoto = {
   appName: "SongoMoto",
@@ -12,6 +10,7 @@ const SongoMoto = {
   init() {
     console.log(`${this.appName} v${this.version} iniciado.`);
     this.updateStatus();
+    this.observeAuthentication();
   },
 
   updateStatus() {
@@ -20,9 +19,20 @@ const SongoMoto = {
     if (status) {
       status.textContent = "Plataforma em preparação.";
     }
+  },
+
+  observeAuthentication() {
+    onAuthStateChanged(auth, (user) => {
+      console.log(
+        user
+          ? "Utilizador autenticado."
+          : "Nenhum utilizador autenticado."
+      );
+    });
   }
 };
 
 document.addEventListener("DOMContentLoaded", () => {
   SongoMoto.init();
 });
+
