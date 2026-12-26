@@ -1,10 +1,9 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAOvIPRm6SaebI1IA0BOYHH5rON7oHFhjI",
+  apiKey: "AIzaSyAOvIPRm6SaebI1IA0BOYHH5rON7oHFhjA",
   authDomain: "mototaxisongo27.firebaseapp.com",
   databaseURL: "https://mototaxisongo27-default-rtdb.firebaseio.com",
   projectId: "mototaxisongo27",
@@ -16,6 +15,5 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
-export const database = getDatabase(app);
 
 export default app;
