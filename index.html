@@ -6,19 +6,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07172f">
   <meta name="description" content="SongoMoto — Mobilidade simples, segura e acessível em Songo.">
+
   <title>SongoMoto | Mobilidade em Songo</title>
-  <link rel="stylesheet" href="css/style.css?v=14">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 
 <body>
+
   <div class="page-background"></div>
   <div class="background-overlay"></div>
 
   <div class="page-wrapper">
 
     <header class="top-header">
+
       <a href="#" class="brand" aria-label="SongoMoto">
         <div class="brand-symbol">S</div>
+
         <div class="brand-text">
           <div class="brand-name">Songo<span>Moto</span></div>
           <p data-i18n="brandDescription">Mobilidade que aproxima Songo</p>
@@ -26,24 +35,31 @@
       </a>
 
       <div class="header-actions">
+
         <span class="environment-label" data-i18n="environmentLabel">
           MOBILIDADE LOCAL
         </span>
 
         <div class="language-selector">
           <span class="language-icon">◎</span>
-          <label for="language-select" data-i18n="languageLabel">Idioma</label>
+
+          <label for="language-select" data-i18n="languageLabel">
+            Idioma
+          </label>
+
           <select id="language-select" aria-label="Seleccionar idioma">
             <option value="pt">Português</option>
             <option value="en">English</option>
           </select>
         </div>
+
       </div>
     </header>
 
     <main class="main-layout">
 
       <section class="presentation-panel">
+
         <div class="presentation-content">
 
           <div class="eyebrow">
@@ -64,25 +80,34 @@
 
             <div class="benefit">
               <div class="benefit-icon">⌖</div>
+
               <div>
                 <strong data-i18n="benefit1">Viagens em Songo</strong>
-                <span data-i18n="benefit1Description">Encontra opções de transporte perto de ti.</span>
+                <span data-i18n="benefit1Description">
+                  Encontra opções de transporte perto de ti.
+                </span>
               </div>
             </div>
 
             <div class="benefit">
               <div class="benefit-icon">↔</div>
+
               <div>
                 <strong data-i18n="benefit2">Negociação de tarifas</strong>
-                <span data-i18n="benefit2Description">Combina o valor da tua viagem com o taxista.</span>
+                <span data-i18n="benefit2Description">
+                  Combina o valor da tua viagem com o taxista.
+                </span>
               </div>
             </div>
 
             <div class="benefit">
               <div class="benefit-icon">★</div>
+
               <div>
                 <strong data-i18n="benefit3">Avaliação de viagens</strong>
-                <span data-i18n="benefit3Description">Partilha a tua experiência depois da viagem.</span>
+                <span data-i18n="benefit3Description">
+                  Partilha a tua experiência depois da viagem.
+                </span>
               </div>
             </div>
 
@@ -91,11 +116,15 @@
 
         <div class="presentation-bottom">
           <span class="decorative-line"></span>
-          <span data-i18n="presentationFooter">SIMPLES. PRÓXIMO. SONGO MOTO.</span>
+          <span data-i18n="presentationFooter">
+            SIMPLES. PRÓXIMO. SONGOMOTO.
+          </span>
         </div>
+
       </section>
 
       <section class="auth-panel">
+
         <div class="auth-card">
 
           <div class="mobile-brand">
@@ -104,31 +133,51 @@
           </div>
 
           <div class="auth-heading">
+
             <span class="section-label" data-i18n="sectionLabel">
-              BEM-VINDO À SONGO MOTO
+              BEM-VINDO À SONGOMOTO
             </span>
 
-            <h2 id="form-title" data-i18n="formTitle">Acede à tua conta</h2>
+            <h2 id="form-title" data-i18n="formTitle">
+              Acede à tua conta
+            </h2>
 
             <p id="auth-description" data-i18n="authDescription">
               Entra ou cria uma conta para começar.
             </p>
+
           </div>
 
           <div class="auth-tabs" id="auth-tabs">
-            <button type="button" id="login-tab" class="auth-tab active" data-i18n="loginTab">
+
+            <button
+              type="button"
+              id="login-tab"
+              class="auth-tab active"
+              data-i18n="loginTab"
+              aria-selected="true">
               Entrar
             </button>
 
-            <button type="button" id="register-tab" class="auth-tab" data-i18n="registerTab">
+            <button
+              type="button"
+              id="register-tab"
+              class="auth-tab"
+              data-i18n="registerTab"
+              aria-selected="false">
               Criar conta
             </button>
+
           </div>
 
           <form id="auth-form">
 
             <div id="name-group" class="form-group hidden">
-              <label for="name" data-i18n="nameLabel">Nome completo</label>
+
+              <label for="name" data-i18n="nameLabel">
+                Nome completo
+              </label>
+
               <input
                 id="name"
                 name="name"
@@ -136,10 +185,15 @@
                 autocomplete="name"
                 data-i18n-placeholder="namePlaceholder"
                 placeholder="O teu nome">
+
             </div>
 
             <div class="form-group">
-              <label for="email" data-i18n="emailLabel">E-mail</label>
+
+              <label for="email" data-i18n="emailLabel">
+                E-mail
+              </label>
+
               <input
                 id="email"
                 name="email"
@@ -148,10 +202,15 @@
                 required
                 data-i18n-placeholder="emailPlaceholder"
                 placeholder="exemplo@email.com">
+
             </div>
 
             <div class="form-group">
-              <label for="password" data-i18n="passwordLabel">Palavra-passe</label>
+
+              <label for="password" data-i18n="passwordLabel">
+                Palavra-passe
+              </label>
+
               <input
                 id="password"
                 name="password"
@@ -161,6 +220,7 @@
                 required
                 data-i18n-placeholder="passwordPlaceholder"
                 placeholder="Mínimo de 6 caracteres">
+
             </div>
 
             <button
@@ -173,10 +233,18 @@
 
             <button type="submit" id="submit-button" class="submit-button">
               <span data-i18n="loginButton">Entrar</span>
+              <span class="button-arrow">→</span>
             </button>
+
           </form>
 
-          <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+          <p
+            id="auth-message"
+            class="auth-message"
+            role="status"
+            aria-live="polite"
+            hidden>
+          </p>
 
           <div class="auth-divider" id="auth-divider">
             <span></span>
@@ -190,10 +258,14 @@
           </button>
 
           <section id="account-panel" class="account-panel hidden">
+
             <div class="account-icon">✓</div>
 
             <h3 data-i18n="accountTitle">Sessão iniciada</h3>
-            <p data-i18n="accountDescription">A tua conta está activa.</p>
+
+            <p data-i18n="accountDescription">
+              A tua conta está activa.
+            </p>
 
             <strong id="user-email" class="user-email"></strong>
 
@@ -204,24 +276,33 @@
               data-i18n="logoutButton">
               Terminar sessão
             </button>
+
           </section>
 
           <div id="connection-status" class="connection-status">
+
             <span class="status-indicator"></span>
+
             <div>
-              <strong data-i18n="connectionTitle">Estado da ligação</strong>
+              <strong data-i18n="connectionTitle">
+                Estado da ligação
+              </strong>
+
               <span id="connection-message" data-i18n="connectionChecking">
                 A verificar ligação...
               </span>
             </div>
+
           </div>
 
         </div>
+
       </section>
 
     </main>
 
     <footer class="page-footer">
+
       <p>
         © <span id="current-year"></span> SongoMoto.
         <span data-i18n="copyright">Todos os direitos reservados.</span>
@@ -234,10 +315,12 @@
       <p class="footer-tagline" data-i18n="footerTagline">
         Mobilidade simples. Ligações reais.
       </p>
+
     </footer>
 
   </div>
 
-  <script type="module" src="js/app.js?v=14"></script>
+  <script type="module" src="js/app.js?v=15"></script>
+
 </body>
 </html>
