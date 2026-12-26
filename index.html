@@ -4,104 +4,214 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#123b65">
-  <meta name="description" content="SongoMoto - Mobilidade em Songo.">
+  <meta name="theme-color" content="#0b2948">
+
   <title>SongoMoto | Mobilidade em Songo</title>
-  <link rel="stylesheet" href="css/style.css">
+
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 
 <body>
 
-  <header class="header">
-    <div class="brand">
-      <span class="brand-icon">S</span>
-      <div>
-        <h1>SongoMoto</h1>
-        <p>Mobilidade em Songo</p>
+  <main class="auth-container">
+
+    <header class="brand-header">
+
+      <div class="language-selector">
+        <label for="language-select" id="language-label">
+          Idioma
+        </label>
+
+        <select id="language-select" aria-label="Select language">
+          <option value="pt">🇲🇿 Português</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
       </div>
-    </div>
-    <span class="environment">AMBIENTE DE TESTES</span>
-  </header>
 
-  <main class="container">
+      <div class="brand-logo">S</div>
 
-    <section class="welcome">
-      <h2>A sua mobilidade, mais simples.</h2>
-      <p>Uma nova forma de organizar a mobilidade em Songo.</p>
-    </section>
+      <h1>SongoMoto</h1>
+
+      <p id="brand-description">
+        Mobilidade simples, segura e local.
+      </p>
+
+      <span class="environment-label" id="environment-label">
+        AMBIENTE DE TESTES
+      </span>
+
+    </header>
 
     <section class="auth-card">
 
-      <div class="tabs">
-        <button id="login-tab" class="tab active" type="button">
+      <div id="welcome-section">
+        <h2 id="welcome-title">
+          Bem-vindo ao SongoMoto
+        </h2>
+
+        <p id="welcome-description">
+          Entre na sua conta ou crie uma nova.
+        </p>
+      </div>
+
+      <div class="auth-tabs">
+
+        <button
+          type="button"
+          id="login-tab"
+          class="auth-tab active"
+          data-i18n="login"
+        >
           Entrar
         </button>
-        <button id="register-tab" class="tab" type="button">
+
+        <button
+          type="button"
+          id="register-tab"
+          class="auth-tab"
+          data-i18n="register"
+        >
           Criar conta
         </button>
+
       </div>
 
       <form id="auth-form">
 
-        <h2 id="form-title">Bem-vindo de volta</h2>
+        <h3 id="form-title">
+          Bem-vindo de volta
+        </h3>
 
-        <div id="name-field" class="field hidden">
-          <label for="name">Nome completo</label>
-          <input id="name" type="text" autocomplete="name">
+        <div id="name-field" class="form-group hidden">
+
+          <label for="name" data-i18n="name">
+            Nome completo
+          </label>
+
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Introduza o seu nome"
+            autocomplete="name"
+          >
+
         </div>
 
-        <div class="field">
-          <label for="email">Email</label>
+        <div class="form-group">
+
+          <label for="email" data-i18n="email">
+            Endereço de email
+          </label>
+
           <input
-            id="email"
             type="email"
+            id="email"
+            name="email"
             placeholder="exemplo@email.com"
             autocomplete="email"
             required
           >
+
         </div>
 
-        <div class="field">
-          <label for="password">Palavra-passe</label>
+        <div class="form-group">
+
+          <label for="password" data-i18n="password">
+            Palavra-passe
+          </label>
+
           <input
-            id="password"
             type="password"
-            minlength="8"
+            id="password"
+            name="password"
+            placeholder="Mínimo de 8 caracteres"
             autocomplete="current-password"
+            minlength="8"
             required
           >
+
         </div>
 
-        <button id="submit-button" class="primary-button" type="submit">
+        <button
+          type="button"
+          id="reset-password-button"
+          class="reset-password-button"
+          data-i18n="forgotPassword"
+        >
+          Esqueci-me da palavra-passe
+        </button>
+
+        <button
+          type="submit"
+          id="submit-button"
+          class="submit-button"
+        >
           Entrar
         </button>
 
-        <p id="auth-message" role="status"></p>
+        <div
+          id="auth-message"
+          class="auth-message"
+          role="status"
+          aria-live="polite"
+        ></div>
 
       </form>
 
-      <section id="account-panel" class="hidden">
-        <h2>Conta autenticada</h2>
-        <p id="user-email"></p>
-        <button id="logout-button" class="secondary-button" type="button">
+      <section id="account-panel" class="account-panel hidden">
+
+        <div class="account-icon">✓</div>
+
+        <h3 id="account-title">
+          Sessão iniciada
+        </h3>
+
+        <p id="account-description">
+          Conta autenticada:
+        </p>
+
+        <strong id="user-email"></strong>
+
+        <button
+          type="button"
+          id="logout-button"
+          class="logout-button"
+        >
           Terminar sessão
         </button>
+
       </section>
+
+      <div
+        id="app-status"
+        class="app-status"
+        role="status"
+        aria-live="polite"
+      >
+        A iniciar SongoMoto...
+      </div>
 
     </section>
 
-    <p id="app-status" class="status">
-      A iniciar aplicação...
-    </p>
+    <footer class="auth-footer">
+
+      <p id="footer-copyright">
+        © 2026 SongoMoto
+      </p>
+
+      <p id="footer-location">
+        Vila de Songo · Cahora Bassa · Tete
+      </p>
+
+    </footer>
 
   </main>
 
-  <footer>
-    <p>© 2026 SongoMoto. Todos os direitos reservados.</p>
-    <p>Versão de desenvolvimento 0.2.0</p>
-  </footer>
-
-  <script type="module" src="js/app.js?v=5"></script>
+  <script
+    type="module"
+    src="js/app.js?v=6"
+  ></script>
 
 </body>
 </html>
