@@ -9,7 +9,8 @@ import {
   updateProfile,
   sendPasswordResetEmail,
   GoogleAuthProvider,
-  signInWithPopup
+  signInWithRedirect,
+  getRedirectResult
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
 
@@ -63,8 +64,6 @@ const SongoMoto = {
       googleButton: "Entrar com Google",
       googleLoading: "A ligar ao Google...",
       googleError: "Não foi possível entrar com Google.",
-      googlePopupClosed: "A janela de autenticação foi fechada.",
-      googlePopupBlocked: "O navegador bloqueou a janela de autenticação. Permita pop-ups e tente novamente.",
       googleUnauthorized: "Este domínio não está autorizado no Firebase.",
       googleAccountConflict: "Este email já está associado a outro método de autenticação.",
 
@@ -149,8 +148,6 @@ const SongoMoto = {
       googleButton: "Continue with Google",
       googleLoading: "Connecting to Google...",
       googleError: "Could not sign in with Google.",
-      googlePopupClosed: "The authentication window was closed.",
-      googlePopupBlocked: "The browser blocked the authentication window. Allow pop-ups and try again.",
       googleUnauthorized: "This domain is not authorised in Firebase.",
       googleAccountConflict: "This email is already associated with another sign-in method.",
 
@@ -197,10 +194,13 @@ const SongoMoto = {
 
 
   init() {
+
     this.elements();
     this.loadLanguage();
     this.events();
+    this.handleGoogleRedirectResult();
     this.observeAuthentication();
+
   },
 
 
@@ -240,6 +240,7 @@ const SongoMoto = {
 
     this.status = document.getElementById("app-status");
     this.statusTitle = document.getElementById("status-title");
+
   },
 
 
@@ -273,6 +274,7 @@ const SongoMoto = {
     this.languageSelect.addEventListener("change", (event) => {
       this.setLanguage(event.target.value);
     });
+
   },
 
 
@@ -281,16 +283,21 @@ const SongoMoto = {
     let savedLanguage = "pt";
 
     try {
+
       savedLanguage =
         localStorage.getItem("songomoto-language") || "pt";
+
     } catch (error) {
+
       console.warn("Não foi possível carregar o idioma guardado.");
+
     }
 
     this.setLanguage(
       savedLanguage === "en" ? "en" : "pt",
       false
     );
+
   },
 
 
@@ -299,14 +306,20 @@ const SongoMoto = {
     this.language = language === "en" ? "en" : "pt";
 
     if (save) {
+
       try {
+
         localStorage.setItem(
           "songomoto-language",
           this.language
         );
+
       } catch (error) {
+
         console.warn("Não foi possível guardar o idioma.");
+
       }
+
     }
 
     document.documentElement.lang = this.language;
@@ -316,6 +329,7 @@ const SongoMoto = {
     const t = this.translations[this.language];
 
     const elements = {
+
       "language-label": t.language,
       "brand-description": t.brandDescription,
       "environment-label": t.environment,
@@ -327,6 +341,7 @@ const SongoMoto = {
       "logout-button": t.logout,
       "footer-location": t.footerLocation,
       "status-title": t.statusTitle
+
     };
 
     Object.entries(elements).forEach(([id, value]) => {
@@ -334,33 +349,44 @@ const SongoMoto = {
       const element = document.getElementById(id);
 
       if (element) {
+
         element.textContent = value;
+
       }
 
     });
 
+
     const welcomeTitle = document.getElementById("welcome-title");
 
     if (welcomeTitle) {
+
       welcomeTitle.innerHTML =
         `${t.welcome} <span>SongoMoto.</span>`;
+
     }
+
 
     document.querySelectorAll("[data-i18n]").forEach((element) => {
 
       const key = element.dataset.i18n;
 
-      if (t[key]) {
+      if (Object.prototype.hasOwnProperty.call(t, key)) {
+
         element.textContent = t[key];
+
       }
 
     });
+
 
     this.nameInput.placeholder = t.namePlaceholder;
     this.emailInput.placeholder = t.emailPlaceholder;
     this.passwordInput.placeholder = t.passwordPlaceholder;
 
+
     const staticTexts = [
+
       [".eyebrow", t.eyebrow],
       [".benefit:nth-child(1) strong", t.benefit1],
       [".benefit:nth-child(1) span", t.benefit1Desc],
@@ -371,6 +397,7 @@ const SongoMoto = {
       [".presentation-bottom span:last-child", t.locationShort],
       [".auth-divider small", t.divider],
       [".footer-tagline", t.footerTagline]
+
     ];
 
     staticTexts.forEach(([selector, value]) => {
@@ -378,20 +405,22 @@ const SongoMoto = {
       const element = document.querySelector(selector);
 
       if (element) {
+
         element.textContent = value;
+
       }
 
     });
 
+
     this.updateModeLabels();
 
-    if (this.currentUser) {
-      this.status.textContent = t.authConnected;
-    } else {
-      this.status.textContent = t.authDisconnected;
-    }
+    this.status.textContent = this.currentUser
+      ? t.authConnected
+      : t.authDisconnected;
 
     this.clearMessage();
+
   },
 
 
@@ -417,6 +446,7 @@ const SongoMoto = {
     this.passwordInput.autocomplete = registering
       ? "new-password"
       : "current-password";
+
   },
 
 
@@ -435,6 +465,7 @@ const SongoMoto = {
 
     this.updateModeLabels();
     this.clearMessage();
+
   },
 
 
@@ -447,25 +478,33 @@ const SongoMoto = {
     const name = this.nameInput.value.trim();
 
     if (!email) {
+
       this.showMessage(t.emailRequired, "error");
       return;
+
     }
 
     if (!password) {
+
       this.showMessage(t.passwordRequired, "error");
       return;
+
     }
 
     if (this.mode === "register") {
 
       if (name.length < 3) {
+
         this.showMessage(t.nameTooShort, "error");
         return;
+
       }
 
       if (password.length < 8) {
+
         this.showMessage(t.passwordTooShort, "error");
         return;
+
       }
 
     }
@@ -475,9 +514,13 @@ const SongoMoto = {
     try {
 
       if (this.mode === "register") {
+
         await this.register(name, email, password);
+
       } else {
+
         await this.login(email, password);
+
       }
 
     } catch (error) {
@@ -494,6 +537,7 @@ const SongoMoto = {
       this.setLoading(false);
 
     }
+
   },
 
 
@@ -513,6 +557,7 @@ const SongoMoto = {
       this.translations[this.language].registerSuccess,
       "success"
     );
+
   },
 
 
@@ -528,6 +573,7 @@ const SongoMoto = {
       this.translations[this.language].loginSuccess,
       "success"
     );
+
   },
 
 
@@ -542,18 +588,14 @@ const SongoMoto = {
     });
 
     this.googleButton.disabled = true;
+
     this.googleButtonText.textContent = t.googleLoading;
 
     this.clearMessage();
 
     try {
 
-      await signInWithPopup(auth, provider);
-
-      this.showMessage(
-        this.translations[this.language].googleSuccess,
-        "success"
-      );
+      await signInWithRedirect(auth, provider);
 
     } catch (error) {
 
@@ -564,13 +606,45 @@ const SongoMoto = {
         "error"
       );
 
-    } finally {
-
       this.googleButton.disabled = false;
 
       this.googleButtonText.textContent =
         this.translations[this.language].googleButton;
+
     }
+
+  },
+
+
+  async handleGoogleRedirectResult() {
+
+    try {
+
+      const result = await getRedirectResult(auth);
+
+      if (result && result.user) {
+
+        this.showMessage(
+          this.translations[this.language].googleSuccess,
+          "success"
+        );
+
+      }
+
+    } catch (error) {
+
+      console.error(
+        "Erro ao regressar da autenticação Google:",
+        error
+      );
+
+      this.showMessage(
+        this.translateError(error.code),
+        "error"
+      );
+
+    }
+
   },
 
 
@@ -590,6 +664,7 @@ const SongoMoto = {
       this.emailInput.focus();
 
       return;
+
     }
 
     this.resetButton.disabled = true;
@@ -619,7 +694,9 @@ const SongoMoto = {
 
       this.resetButton.textContent =
         this.translations[this.language].forgotPassword;
+
     }
+
   },
 
 
@@ -644,7 +721,9 @@ const SongoMoto = {
         t.logoutError,
         "error"
       );
+
     }
+
   },
 
 
@@ -687,9 +766,11 @@ const SongoMoto = {
 
         this.status.textContent =
           this.translations[this.language].authDisconnected;
+
       }
 
     });
+
   },
 
 
@@ -707,6 +788,7 @@ const SongoMoto = {
       : this.mode === "register"
         ? t.submitRegister
         : t.submitLogin;
+
   },
 
 
@@ -716,6 +798,7 @@ const SongoMoto = {
 
     this.message.className =
       `auth-message ${type}`;
+
   },
 
 
@@ -723,8 +806,8 @@ const SongoMoto = {
 
     this.message.textContent = "";
 
-    this.message.className =
-      "auth-message";
+    this.message.className = "auth-message";
+
   },
 
 
@@ -744,20 +827,20 @@ const SongoMoto = {
       "auth/operation-not-allowed": "operationDisabled",
       "auth/user-not-found": "userNotFound",
 
-      "auth/popup-closed-by-user": "googlePopupClosed",
-      "auth/cancelled-popup-request": "googlePopupClosed",
-      "auth/popup-blocked": "googlePopupBlocked",
       "auth/unauthorized-domain": "googleUnauthorized",
       "auth/account-exists-with-different-credential": "googleAccountConflict"
 
     };
 
     return t[errors[code]] || t.genericError;
+
   }
 
 };
 
 
 document.addEventListener("DOMContentLoaded", () => {
+
   SongoMoto.init();
+
 });
