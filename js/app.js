@@ -11,7 +11,13 @@ import {
   updateProfile
 } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
 
-import { auth } from "./firebase.js";
+import {
+  ref,
+  get,
+  set
+} from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+
+import { auth, database } from "./firebase.js";
 
 /* =====================================
    1. ELEMENTOS
@@ -38,6 +44,15 @@ const el = {
   divider: $("auth-divider"),
   account: $("account-panel"),
   userEmail: $("user-email"),
+
+  profileLoading: $("profile-loading"),
+  rolePanel: $("role-panel"),
+  passengerRole: $("passenger-role-button"),
+  driverRole: $("driver-role-button"),
+  profileStatus: $("profile-status"),
+  profileStatusTitle: $("profile-status-title"),
+  profileStatusDescription: $("profile-status-description"),
+
   logout: $("logout-button"),
   connection: $("connection-status"),
   connectionMessage: $("connection-message"),
@@ -125,6 +140,25 @@ const translations = {
     googleError: "Não foi possível entrar com Google.",
     genericError: "Ocorreu um erro. Tenta novamente.",
 
+    chooseRoleTitle: "Como pretendes utilizar o SongoMoto?",
+    chooseRoleDescription: "Escolhe o teu tipo de conta. Esta escolha não poderá ser alterada sem autorização administrativa.",
+    passengerRole: "Sou Passageiro",
+    driverRole: "Sou Taxista",
+
+    profileLoadError: "Não foi possível carregar o teu perfil. Verifica a ligação e tenta novamente.",
+
+    passengerReadyTitle: "Perfil de Passageiro",
+    passengerReadyDescription: "O teu perfil de passageiro está activo. A área de viagens será disponibilizada na próxima etapa.",
+
+    driverPendingTitle: "Candidatura de Taxista pendente",
+    driverPendingDescription: "O teu perfil foi registado e aguarda aprovação administrativa. Ainda não podes receber viagens.",
+
+    driverApprovedTitle: "Taxista aprovado",
+    driverApprovedDescription: "A tua conta de taxista foi aprovada. A Central do Taxista será disponibilizada na próxima etapa.",
+
+    driverRejectedTitle: "Candidatura não aprovada",
+    driverRejectedDescription: "A tua candidatura não foi aprovada. Contacta a administração para obter esclarecimentos.",
+
     processing: "A processar..."
   },
 
@@ -204,6 +238,25 @@ const translations = {
     googleError: "Could not sign in with Google.",
     genericError: "An error occurred. Please try again.",
 
+    chooseRoleTitle: "How would you like to use SongoMoto?",
+    chooseRoleDescription: "Choose your account type. This choice cannot be changed without administrator approval.",
+    passengerRole: "I am a passenger",
+    driverRole: "I am a driver",
+
+    profileLoadError: "Could not load your profile. Check your connection and try again.",
+
+    passengerReadyTitle: "Passenger profile",
+    passengerReadyDescription: "Your passenger profile is active. The ride area will be available in the next stage.",
+
+    driverPendingTitle: "Driver application pending",
+    driverPendingDescription: "Your driver profile has been registered and is awaiting administrator approval. You cannot receive rides yet.",
+
+    driverApprovedTitle: "Driver approved",
+    driverApprovedDescription: "Your driver account has been approved. The Driver Centre will be available in the next stage.",
+
+    driverRejectedTitle: "Application not approved",
+    driverRejectedDescription: "Your application was not approved. Contact administration for more information.",
+
     processing: "Processing..."
   }
 };
@@ -230,7 +283,6 @@ function setLanguage(value) {
   if (!translations[value]) return;
 
   language = value;
-
   localStorage.setItem("songomoto-language", value);
 
   document.documentElement.lang = value;
@@ -397,6 +449,14 @@ function setProcessing(value) {
   if (el.google) {
     el.google.disabled = value;
   }
+
+  if (el.passengerRole) {
+    el.passengerRole.disabled = value;
+  }
+
+  if (el.driverRole) {
+    el.driverRole.disabled = value;
+  }
 }
 
 /* =====================================
@@ -554,8 +614,173 @@ function showAuth() {
   updateMode();
 }
 
+function hideProfileViews() {
+  if (el.profileLoading) el.profileLoading.hidden = true;
+  if (el.rolePanel) el.rolePanel.hidden = true;
+  if (el.profileStatus) el.profileStatus.hidden = true;
+}
+
+function showRoleChoice() {
+  hideProfileViews();
+
+  if (el.rolePanel) {
+    el.rolePanel.hidden = false;
+  }
+}
+
+function showProfileStatus(titleKey, descriptionKey) {
+  hideProfileViews();
+
+  if (el.profileStatusTitle) {
+    el.profileStatusTitle.textContent = t(titleKey);
+  }
+
+  if (el.profileStatusDescription) {
+    el.profileStatusDescription.textContent = t(descriptionKey);
+  }
+
+  if (el.profileStatus) {
+    el.profileStatus.hidden = false;
+  }
+}
+
+async function loadUserProfile(user) {
+  hideProfileViews();
+
+  if (el.profileLoading) {
+    el.profileLoading.hidden = false;
+  }
+
+  try {
+    const snapshot = await get(
+      ref(database, `users/${user.uid}`)
+    );
+
+    if (!snapshot.exists()) {
+      showRoleChoice();
+      return;
+    }
+
+    const profile = snapshot.val();
+
+    if (
+      profile.role === "passenger" &&
+      profile.status === "active"
+    ) {
+      showProfileStatus(
+        "passengerReadyTitle",
+        "passengerReadyDescription"
+      );
+
+    } else if (
+      profile.role === "driver" &&
+      profile.status === "pending"
+    ) {
+      showProfileStatus(
+        "driverPendingTitle",
+        "driverPendingDescription"
+      );
+
+    } else if (
+      profile.role === "driver" &&
+      profile.status === "approved"
+    ) {
+      showProfileStatus(
+        "driverApprovedTitle",
+        "driverApprovedDescription"
+      );
+
+    } else if (
+      profile.role === "driver" &&
+      profile.status === "rejected"
+    ) {
+      showProfileStatus(
+        "driverRejectedTitle",
+        "driverRejectedDescription"
+      );
+
+    } else {
+      throw new Error("Perfil inválido ou estado não reconhecido.");
+    }
+
+  } catch (error) {
+    console.error("Profile loading error:", error);
+
+    hideProfileViews();
+
+    showMessage(t("profileLoadError"), "error");
+  }
+}
+
 /* =====================================
-   13. TERMINAR SESSÃO
+   13. ESCOLHA DO PERFIL
+===================================== */
+
+async function chooseRole(role) {
+  const user = auth.currentUser;
+
+  if (
+    !user ||
+    !["passenger", "driver"].includes(role) ||
+    processing
+  ) {
+    return;
+  }
+
+  setProcessing(true);
+  hideProfileViews();
+
+  if (el.profileLoading) {
+    el.profileLoading.hidden = false;
+  }
+
+  try {
+    const profileRef = ref(
+      database,
+      `users/${user.uid}`
+    );
+
+    const existing = await get(profileRef);
+
+    if (existing.exists()) {
+      await loadUserProfile(user);
+      return;
+    }
+
+    const profile = {
+      uid: user.uid,
+      name: user.displayName || "",
+      email: user.email || "",
+      role,
+      status: role === "driver" ? "pending" : "active",
+      createdAt: Date.now()
+    };
+
+    await set(profileRef, profile);
+
+    await loadUserProfile(user);
+
+  } catch (error) {
+    console.error("Profile creation error:", error);
+
+    hideProfileViews();
+
+    showMessage(
+      error?.code === "PERMISSION_DENIED"
+        ? "A base de dados ainda não autoriza a criação de perfis. Precisamos de configurar as regras de segurança antes de testar."
+        : t("genericError"),
+      "error"
+    );
+
+    showRoleChoice();
+
+  } finally {
+    setProcessing(false);
+  }
+}
+
+/* =====================================
+   14. TERMINAR SESSÃO
 ===================================== */
 
 async function logout() {
@@ -570,7 +795,7 @@ async function logout() {
 }
 
 /* =====================================
-   14. LIGAÇÃO À INTERNET
+   15. LIGAÇÃO À INTERNET
 ===================================== */
 
 function updateConnection() {
@@ -587,7 +812,7 @@ function updateConnection() {
 }
 
 /* =====================================
-   15. EVENTOS
+   16. EVENTOS
 ===================================== */
 
 function initializeEvents() {
@@ -611,26 +836,37 @@ function initializeEvents() {
 
   el.logout?.addEventListener("click", logout);
 
+  el.passengerRole?.addEventListener("click", () => {
+    chooseRole("passenger");
+  });
+
+  el.driverRole?.addEventListener("click", () => {
+    chooseRole("driver");
+  });
+
   window.addEventListener("online", updateConnection);
   window.addEventListener("offline", updateConnection);
 }
 
 /* =====================================
-   16. FIREBASE AUTH STATE
+   17. FIREBASE AUTH STATE
 ===================================== */
 
 function initializeAuth() {
-  onAuthStateChanged(auth, (user) => {
+  onAuthStateChanged(auth, async (user) => {
     if (user) {
       showAccount(user);
+      await loadUserProfile(user);
+
     } else {
+      hideProfileViews();
       showAuth();
     }
   });
 }
 
 /* =====================================
-   17. INICIALIZAÇÃO
+   18. INICIALIZAÇÃO
 ===================================== */
 
 async function initialize() {
