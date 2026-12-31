@@ -14,6 +14,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css?v=15">
+  <style>
+    .profile-message { margin: 18px 0; text-align: left; }
+    .profile-message h3 { margin: 0 0 8px; }
+    .profile-message p { margin: 0 0 14px; line-height: 1.5; }
+    .profile-message button { width: 100%; margin-top: 10px; }
+  </style>
 </head>
 
 <body>
@@ -269,6 +275,26 @@
 
             <strong id="user-email" class="user-email"></strong>
 
+            <div id="profile-loading" class="profile-message" hidden>
+              A carregar o teu perfil...
+            </div>
+
+            <section id="role-panel" class="profile-message" hidden>
+              <h3 data-i18n="chooseRoleTitle">Como pretendes utilizar o SongoMoto?</h3>
+              <p data-i18n="chooseRoleDescription">Escolhe o teu tipo de conta. Esta escolha não poderá ser alterada sem autorização administrativa.</p>
+              <button type="button" id="passenger-role-button" class="submit-button">
+                <span data-i18n="passengerRole">Sou Passageiro</span>
+              </button>
+              <button type="button" id="driver-role-button" class="logout-button">
+                <span data-i18n="driverRole">Sou Taxista</span>
+              </button>
+            </section>
+
+            <section id="profile-status" class="profile-message" hidden>
+              <h3 id="profile-status-title"></h3>
+              <p id="profile-status-description"></p>
+            </section>
+
             <button
               type="button"
               id="logout-button"
@@ -320,7 +346,7 @@
 
   </div>
 
-  <script type="module" src="js/app.js?v=16"></script>
+  <script type="module" src="js/app.js?v=17"></script>
 
 </body>
 </html>
