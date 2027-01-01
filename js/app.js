@@ -331,17 +331,12 @@ function clearMessage() {
 }
 
 function firebaseError(error) {
-  const errors = {
-    "auth/email-already-in-use": "emailInUse",
-    "auth/invalid-email": "invalidEmail",
-    "auth/weak-password": "weakPassword",
-    "auth/user-not-found": "userNotFound",
-    "auth/wrong-password": "wrongPassword",
-    "auth/invalid-credential": "invalidCredentials",
-    "auth/too-many-requests": "tooManyRequests"
-  };
+  console.error("FIREBASE ERROR:", error);
 
-  return t(errors[error?.code] || "genericError");
+  const code = error?.code || "unknown";
+  const message = error?.message || "Sem descrição";
+
+  return `Erro Firebase: ${code} | ${message}`;
 }
 
 /* =====================================
